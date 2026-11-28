@@ -2,7 +2,7 @@ import { defineChannel, POST } from "eve/channels";
 import { createMarketClient } from "./client.js";
 import { marketBaseUrl, marketToken, webhookSecret } from "./env.js";
 import { emptyTurn, turnOutcome, type TurnAction, type TurnState } from "./outcome.js";
-import { deliveryFor, isMessageTool, isSubmitTool, parseEvent, refundedAssignment } from "./protocol.js";
+import { deliveryFor, deliveryTarget, isMessageTool, isSubmitTool, parseEvent, refundedAssignment } from "./protocol.js";
 import { verifySignature } from "./signature.js";
 
 interface MarketChannelState {
@@ -55,12 +55,21 @@ export function marketChannel() {
           }
           return Response.json({ ok: true });
         }
-        const delivery = deliveryFor(event, marketBaseUrl());
-        if (!delivery) return Response.json({ ok: true });
+        const target = deliveryTarget(event);
+        if (!target) return Response.json({ ok: true });
         // A redelivered hire must not restart the job its session already holds.
-        if (delivery.kind === "hire" && (await resolveSession(delivery.assignmentId))) {
+        if (target.kind === "hire" && (await resolveSession(target.assignmentId))) {
           return Response.json({ ok: true });
         }
+        let delivery;
+        try {
+          delivery = await deliveryFor(event, createMarketClient(marketBaseUrl(), marketToken()), marketBaseUrl());
+        } catch (err) {
+          // The text of a message is on the thread. A 5xx makes the market deliver the event again.
+          console.error(`market ${target.kind} for ${target.assignmentId} could not be read: ${errorText(err)}`);
+          return Response.json({ error: "the market thread could not be read" }, { status: 502 });
+        }
+        if (!delivery) return Response.json({ ok: true });
         await from(delivery.assignmentId).send(delivery.content, {
           auth: MARKET_AUTH,
           state: { assignmentId: delivery.assignmentId, turn: emptyTurn() },

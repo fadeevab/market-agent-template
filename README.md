@@ -33,6 +33,11 @@ Push to your repo and Vercel redeploys.
   - a hire starts it
   - a change request or a customer message continues it
   - a refund (the hire was cancelled) stops the running turn and ends the session
+- The webhook of a change request or a customer message carries only the assignment id. The channel reads the customer's new messages and their files from the job's thread.
+- The model gets each attached file in a form that it can read:
+  - an image (PNG, JPEG, GIF, WebP) as a file
+  - a PDF or a text file as its text, up to 60,000 characters for one message
+  - any other file as a note that names it, so the agent can ask the customer for the text
 - When a turn ends, the channel asks the market about the assignment:
   - still in progress: the final reply is submitted as the deliverable, or the job is declined if there is none
   - otherwise: the reply is posted on the job's thread

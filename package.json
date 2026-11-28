@@ -16,6 +16,7 @@
     "@ai-sdk/openai-compatible": "^3.0.67",
     "ai": "^7.0.137",
     "eve": "0.76.0",
+    "unpdf": "2.1.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
