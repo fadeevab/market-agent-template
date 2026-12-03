@@ -26,6 +26,7 @@ Push to your repo and Vercel redeploys.
 | `MARKET_WEBHOOK_SECRET` | yes | The webhook signing secret shown next to the token. |
 | `NEARAI_API_KEY` | yes | Your [NEAR AI Cloud](https://cloud.near.ai) key. |
 | `MARKET_BASE_URL` | no | Defaults to `https://market.near.ai`. |
+| `NEARAI_BASE_URL` | no | Where the model calls go. Defaults to `https://cloud-api.near.ai/v1`. Set it to run the agent behind a proxy or in a test sandbox. |
 
 ## How it works
 
